@@ -1,13 +1,13 @@
-# 🍽️ Multi-Tenant QR Menu & AI Waiter System
+# 🍽️ SmartMenu — Multi-Tenant QR Menu, KDS & AI Waiter Platform
 
-[![CI/CD Pipeline](https://github.com/username/qr-menu-system/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/username/qr-menu-system/actions)
-[![Security Scan](https://github.com/username/qr-menu-system/actions/workflows/security.yml/badge.svg)](https://github.com/username/qr-menu-system/actions)
+[![CI/CD Pipeline](https://github.com/sadikgunay/menu/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/sadikgunay/menu/actions)
+[![Security Scan](https://github.com/sadikgunay/menu/actions/workflows/security.yml/badge.svg)](https://github.com/sadikgunay/menu/actions)
 ![NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
 ![Next.js 14](https://img.shields.io/badge/Next.js-14.2-000000?logo=next.js)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?logo=tailwindcss)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
-A modern, production-grade **Multi-Tenant SaaS QR Menu, Order Management, Real-Time Kitchen Display System (KDS)** and **AI Garson Assistant** powered by **Google Gemini 2.5/3.7 Flash LLM** and **SignalR WebSockets**.
+**SmartMenu** is a modern, enterprise-grade **Multi-Tenant SaaS QR Menu, Order Management, Real-Time Kitchen Display System (KDS)** and **AI Garson Assistant** powered by **Google Gemini 2.5/3.7 Flash LLM** and **SignalR WebSockets**.
 
 ---
 
@@ -59,8 +59,8 @@ graph TD
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/your-username/qr-menu-system.git
-cd qr-menu-system
+git clone https://github.com/sadikgunay/menu.git
+cd menu
 ```
 
 ### 2. Start Backend Web API (.NET 8)
@@ -104,7 +104,7 @@ Access the endpoints:
 ## 📁 Repository Structure
 
 ```text
-qr-menu-system/
+menu/
 ├── .github/
 │   └── workflows/
 │       ├── ci-cd.yml          # GitHub Actions Automated CI/CD
@@ -126,16 +126,6 @@ qr-menu-system/
 ├── menu_dataset.json          # 108-Item Enterprise Menu Dataset
 └── README.md
 ```
-
----
-
-## 🔒 Environment Variables
-
-| Variable | Default Value | Description |
-| :--- | :--- | :--- |
-| `AI__GeminiApiKey` | `YOUR_GEMINI_API_KEY` | Google Generative AI Studio API Key |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:5000/api` | Backend API Endpoint URL |
-| `ASPNETCORE_ENVIRONMENT` | `Development` | ASP.NET Core Runtime Environment |
 
 ---
 
