@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
-import { Category, Product, TableInfo, DashboardReport, ServiceType } from '@/types';
+import { Category, Product, TableInfo, DashboardReport, ServiceType, OrderResponse } from '@/types';
+import { getSignalRConnection } from '@/lib/signalr';
 import {
   LayoutDashboard,
   UtensilsCrossed,
@@ -24,6 +25,11 @@ import {
   Activity,
   Server,
   Zap,
+  ShoppingBag,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  BellRing,
 } from 'lucide-react';
 
 interface SystemLogEntry {
@@ -40,7 +46,7 @@ export default function AdminDashboardPage() {
   const [password, setPassword] = useState('Admin123!');
   const [loginError, setLoginError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'menu' | 'tables' | 'settings' | 'logs'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'menu' | 'tables' | 'settings' | 'logs'>('overview');
   const [tenantId, setTenantId] = useState<string>('');
   const [tenantSlug, setTenantSlug] = useState<string>('lezzet-duragi');
   const [tenantName, setTenantName] = useState<string>('');
@@ -49,6 +55,10 @@ export default function AdminDashboardPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [tables, setTables] = useState<TableInfo[]>([]);
   const [report, setReport] = useState<DashboardReport | null>(null);
+
+  // Orders Tracking State
+  const [activeOrders, setActiveOrders] = useState<OrderResponse[]>([]);
+  const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | 'Pending' | 'Preparing' | 'Ready' | 'Completed'>('all');
 
   // New Category State
   const [newCatName, setNewCatName] = useState('');
@@ -85,6 +95,25 @@ export default function AdminDashboardPage() {
     generateMockSystemLogs();
   }, []);
 
+  // SignalR Real-Time Order Listener
+  useEffect(() => {
+    if (!tenantId) return;
+
+    const connection = getSignalRConnection();
+    const handleOrderPlaced = () => {
+      loadAdminOrders(tenantId);
+      loadAdminData(tenantSlug);
+    };
+
+    connection.on('OrderPlaced', handleOrderPlaced);
+    connection.on('OrderStatusUpdated', handleOrderPlaced);
+
+    return () => {
+      connection.off('OrderPlaced', handleOrderPlaced);
+      connection.off('OrderStatusUpdated', handleOrderPlaced);
+    };
+  }, [tenantId, tenantSlug]);
+
   const generateMockSystemLogs = () => {
     const now = new Date();
     const initialLogs: SystemLogEntry[] = [
@@ -93,35 +122,21 @@ export default function AdminDashboardPage() {
         timestamp: new Date(now.getTime() - 120000).toLocaleTimeString('tr-TR'),
         level: 'SUCCESS',
         source: 'DbContext',
-        message: 'EF Core AppDbContext seeded 38 entities successfully (Categories, Products, Tables).',
+        message: 'EF Core AppDbContext loaded multi-tenant entities.',
       },
       {
         id: '2',
         timestamp: new Date(now.getTime() - 90000).toLocaleTimeString('tr-TR'),
         level: 'INFO',
         source: 'SignalR Hub',
-        message: 'OrderHub initialized at /hubs/order with CORS origins (*). WebSocket connected.',
+        message: 'OrderHub WebSocket listener active on admin dashboard.',
       },
       {
         id: '3',
         timestamp: new Date(now.getTime() - 60000).toLocaleTimeString('tr-TR'),
         level: 'INFO',
         source: 'AI Engine',
-        message: 'GeminiChatService auto-discovered Google Gemini API endpoint: /v1beta/models/gemini-1.5-flash:generateContent',
-      },
-      {
-        id: '4',
-        timestamp: new Date(now.getTime() - 30000).toLocaleTimeString('tr-TR'),
-        level: 'SUCCESS',
-        source: 'AI Engine',
-        message: 'Chatbot query resolved via RAG context feed. 38 items injected to system prompt.',
-      },
-      {
-        id: '5',
-        timestamp: now.toLocaleTimeString('tr-TR'),
-        level: 'INFO',
-        source: 'Payment Mock',
-        message: 'PayTR Payment Gateway Mock initialized for Tenant: Lezzet Durağı Kafe & Restoran',
+        message: 'GeminiChatService auto-discovered Google Gemini API endpoint.',
       },
     ];
     setLogs(initialLogs);
@@ -184,8 +199,32 @@ export default function AdminDashboardPage() {
       // Load Reports
       const reportRes = await api.get<DashboardReport>(`/orders/reports/tenant/${tData.id}`);
       setReport(reportRes.data);
+
+      // Load Active Orders
+      await loadAdminOrders(tData.id);
     } catch (err) {
       console.error('Admin data load error:', err);
+    }
+  };
+
+  const loadAdminOrders = async (tId: string) => {
+    try {
+      const ordersRes = await api.get<OrderResponse[]>(`/orders/kitchen/tenant/${tId}`);
+      setActiveOrders(ordersRes.data);
+    } catch (err) {
+      console.error('Orders load error:', err);
+    }
+  };
+
+  // Update Order Status
+  const handleUpdateOrderStatus = async (orderId: string, newStatusNum: number) => {
+    if (!tenantId) return;
+    try {
+      await api.patch(`/orders/${orderId}/tenant/${tenantId}/status`, { status: newStatusNum });
+      await loadAdminOrders(tenantId);
+      await loadAdminData(tenantSlug);
+    } catch (err) {
+      alert('Sipariş durumu güncellenemedi.');
     }
   };
 
@@ -299,16 +338,21 @@ export default function AdminDashboardPage() {
 
   const allergenOptions = ['Gluten', 'Laktoz', 'Yumurta', 'Fındık', 'Fıstık', 'Susam', 'Soya'];
 
+  const filteredOrders = activeOrders.filter((ord) => {
+    if (orderStatusFilter === 'all') return true;
+    return ord.status === orderStatusFilter;
+  });
+
   if (!token) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
         <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-8 shadow-2xl">
           <div className="text-center mb-6">
             <div className="w-14 h-14 bg-amber-500 rounded-2xl flex items-center justify-center font-black text-slate-950 mx-auto text-xl mb-3">
-              Y
+              S
             </div>
-            <h1 className="text-2xl font-bold text-white">Kafe Yönetim Paneli</h1>
-            <p className="text-xs text-slate-400 mt-1">Multi-Tenant SaaS Yönetim Girişi</p>
+            <h1 className="text-2xl font-bold text-white">SmartMenu Yönetim Girişi</h1>
+            <p className="text-xs text-slate-400 mt-1">Multi-Tenant SaaS Kafe Yönetim Paneli</p>
           </div>
 
           {loginError && (
@@ -358,11 +402,11 @@ export default function AdminDashboardPage() {
         <div>
           <div className="flex items-center gap-3 mb-8">
             <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-lg">
-              K
+              S
             </div>
-            <div>
-              <h2 className="font-bold text-sm leading-tight">{tenantName || 'Kafe Admin'}</h2>
-              <span className="text-[11px] text-amber-400 font-semibold">Tenant Admin</span>
+            <div className="overflow-hidden">
+              <h2 className="font-bold text-sm leading-tight truncate">{tenantName || 'Kafe Admin'}</h2>
+              <span className="text-[11px] text-amber-400 font-semibold block truncate">/{tenantSlug}</span>
             </div>
           </div>
 
@@ -374,6 +418,22 @@ export default function AdminDashboardPage() {
               }`}
             >
               <LayoutDashboard className="w-4 h-4" /> Genelde Bakış & Raporlar
+            </button>
+
+            <button
+              onClick={() => setActiveTab('orders')}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all ${
+                activeTab === 'orders' ? 'bg-amber-500 text-slate-950 shadow-md' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <ShoppingBag className="w-4 h-4" /> Masa Sipariş Takibi
+              </span>
+              {activeOrders.filter((o) => o.status === 'Pending').length > 0 && (
+                <span className="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black animate-pulse">
+                  {activeOrders.filter((o) => o.status === 'Pending').length}
+                </span>
+              )}
             </button>
 
             <button
@@ -478,7 +538,168 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* Tab 2: Menu Management */}
+        {/* Tab 2: Orders Tracking & KDS Flow */}
+        {activeTab === 'orders' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                  <ShoppingBag className="w-6 h-6 text-amber-500" /> Canlı Masa Sipariş Takibi
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Müşterilerinizin masadan verdikleri siparişlerin anlık durumu
+                </p>
+              </div>
+
+              {/* Status Filter Tabs */}
+              <div className="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200 shadow-xs">
+                <button
+                  onClick={() => setOrderStatusFilter('all')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    orderStatusFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  Tümü ({activeOrders.length})
+                </button>
+                <button
+                  onClick={() => setOrderStatusFilter('Pending')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    orderStatusFilter === 'Pending' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  Bekleyenler ({activeOrders.filter((o) => o.status === 'Pending').length})
+                </button>
+                <button
+                  onClick={() => setOrderStatusFilter('Preparing')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    orderStatusFilter === 'Preparing' ? 'bg-amber-500 text-slate-950' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  Hazırlananlar ({activeOrders.filter((o) => o.status === 'Preparing').length})
+                </button>
+                <button
+                  onClick={() => setOrderStatusFilter('Ready')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    orderStatusFilter === 'Ready' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  Hazır / Tamamlandı ({activeOrders.filter((o) => o.status === 'Ready' || o.status === 'Completed').length})
+                </button>
+              </div>
+            </div>
+
+            {/* Orders Cards Grid */}
+            {filteredOrders.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-3 shadow-xs">
+                <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+                  🛒
+                </div>
+                <h3 className="font-bold text-slate-800 text-base">Henüz Bekleyen Sipariş Bulunmuyor</h3>
+                <p className="text-xs text-slate-500">Müşteriler masalardan sipariş verdiğinde anında bu ekrana düşecektir.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredOrders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className={`bg-white border rounded-3xl p-5 shadow-xs flex flex-col justify-between space-y-4 transition-all ${
+                      ord.status === 'Pending'
+                        ? 'border-blue-500/40 ring-2 ring-blue-500/10'
+                        : ord.status === 'Preparing'
+                        ? 'border-amber-500/40 ring-2 ring-amber-500/10'
+                        : 'border-slate-200'
+                    }`}
+                  >
+                    <div>
+                      {/* Header info */}
+                      <div className="flex items-center justify-between border-b pb-3 mb-3">
+                        <div>
+                          <span className="font-black text-slate-900 text-lg block">{ord.tableNumber}</span>
+                          <span className="text-[11px] text-slate-400 font-medium">
+                            {new Date(ord.createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`px-3 py-1 rounded-full text-[11px] font-black ${
+                            ord.status === 'Pending'
+                              ? 'bg-blue-100 text-blue-800'
+                              : ord.status === 'Preparing'
+                              ? 'bg-amber-100 text-amber-800'
+                              : ord.status === 'Ready' || ord.status === 'Completed'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-red-100 text-red-800'
+                          }`}
+                        >
+                          {ord.status === 'Pending'
+                            ? 'Yeni Sipariş'
+                            : ord.status === 'Preparing'
+                            ? 'Hazırlanıyor'
+                            : ord.status === 'Ready' || ord.status === 'Completed'
+                            ? 'Teslim Edildi'
+                            : 'İptal'}
+                        </span>
+                      </div>
+
+                      {/* Items list */}
+                      <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        {ord.items.map((item) => (
+                          <div key={item.id} className="flex items-start justify-between text-xs bg-slate-50 p-2.5 rounded-xl">
+                            <div>
+                              <span className="font-bold text-slate-900">{item.productName}</span>
+                              <span className="text-amber-600 font-bold ml-1.5">x{item.quantity}</span>
+                              {item.note && <p className="text-[10px] text-slate-500 italic mt-0.5">Not: {item.note}</p>}
+                            </div>
+                            <span className="font-extrabold text-slate-700">{item.totalPrice} ₺</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Footer Total & Actions */}
+                    <div className="border-t pt-3 space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-500 font-semibold">Toplam Tutar:</span>
+                        <span className="font-black text-amber-600 text-base">{ord.totalAmount} ₺</span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {ord.status === 'Pending' && (
+                          <button
+                            onClick={() => handleUpdateOrderStatus(ord.id, 1)}
+                            className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 rounded-xl text-xs shadow-xs"
+                          >
+                            Hazırla 👨‍🍳
+                          </button>
+                        )}
+
+                        {ord.status === 'Preparing' && (
+                          <button
+                            onClick={() => handleUpdateOrderStatus(ord.id, 2)}
+                            className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs shadow-xs"
+                          >
+                            Teslim Et ✅
+                          </button>
+                        )}
+
+                        {ord.status !== 'Completed' && ord.status !== 'Cancelled' && (
+                          <button
+                            onClick={() => handleUpdateOrderStatus(ord.id, 4)}
+                            className="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2 rounded-xl text-xs"
+                          >
+                            İptal Et
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tab 3: Menu Management */}
         {activeTab === 'menu' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -588,7 +809,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* Tab 3: Tables & Dynamic QR Codes */}
+        {/* Tab 4: Tables & Dynamic QR Codes */}
         {activeTab === 'tables' && (
           <div className="space-y-6">
             <div>
@@ -641,7 +862,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* Tab 4: Settings & Service Type */}
+        {/* Tab 5: Settings & Service Type */}
         {activeTab === 'settings' && (
           <div className="space-y-6 max-w-xl">
             <div>
@@ -732,7 +953,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* Tab 5: System & AI Log Monitor */}
+        {/* Tab 6: System & AI Log Monitor */}
         {activeTab === 'logs' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -787,7 +1008,7 @@ export default function AdminDashboardPage() {
                 <div>
                   <span className="text-[11px] text-slate-400 block font-semibold">EF Core In-Memory DB</span>
                   <span className="text-sm font-bold text-blue-400 flex items-center gap-1.5 mt-0.5">
-                    38 Active Entities Seeded
+                    Entities Seeded & Ready
                   </span>
                 </div>
                 <DatabaseIcon className="w-6 h-6 text-slate-600" />
