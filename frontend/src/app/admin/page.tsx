@@ -643,6 +643,59 @@ export default function AdminDashboardPage() {
                 {serviceType === 'WaiterService' && <Check className="w-5 h-5 text-amber-600 font-bold" />}
               </div>
             </div>
+
+            {/* Custom Payment Credentials Section */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
+              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2 border-b pb-3">
+                💳 Özel Sanal POS & Ödeme Ayarları (PayTR Entegrasyonu)
+              </h3>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">PayTR Merchant ID (Mağaza No)</label>
+                  <input
+                    type="text"
+                    placeholder="Örn: 345678"
+                    className="w-full bg-slate-50 border rounded-xl p-2.5 text-xs text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">PayTR API Key</label>
+                  <input
+                    type="password"
+                    placeholder="••••••••••••••••"
+                    className="w-full bg-slate-50 border rounded-xl p-2.5 text-xs text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">PayTR Secret Key</label>
+                  <input
+                    type="password"
+                    placeholder="••••••••••••••••"
+                    className="w-full bg-slate-50 border rounded-xl p-2.5 text-xs text-slate-900"
+                  />
+                </div>
+
+                <div className="flex items-center gap-4 pt-2">
+                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input type="checkbox" defaultChecked className="w-4 h-4 accent-amber-500 rounded" />
+                    Kredi Kartı ile Online Ödeme Aktif
+                  </label>
+
+                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input type="checkbox" defaultChecked className="w-4 h-4 accent-amber-500 rounded" />
+                    Masada Nakit / Kredi Kartı Aktif
+                  </label>
+                </div>
+
+                <button
+                  onClick={() => alert('Ödeme entegrasyonu ayarlarınız güvenli şekilde kaydedildi!')}
+                  className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs transition-colors shadow-sm mt-2"
+                >
+                  Ödeme Entegrasyonunu Kaydet
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

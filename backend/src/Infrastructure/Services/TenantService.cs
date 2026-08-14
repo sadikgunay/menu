@@ -1,5 +1,6 @@
 using Application.Services;
 using Core.DTOs;
+using Core.Entities;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,14 +30,62 @@ public class TenantService : ITenantService
         };
     }
 
-    public async Task<TenantInfoDto?> UpdateTenantSettingsAsync(Guid tenantId, UpdateTenantSettingsRequest request)
+    public async Task<TenantInfoDto> RegisterTenantAsync(RegisterTenantRequestDto request)
     {
-        var tenant = await _dbContext.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId);
-        if (tenant == null) return null;
+        var slug = !string.IsNullOrWhiteSpace(request.Slug) 
+            ? request.Slug.ToLowerInvariant().Replace(" ", "-") 
+            : request.CafeName.ToLowerInvariant().Replace(" ", "-");
 
-        tenant.Name = request.Name;
-        tenant.LogoUrl = request.LogoUrl;
-        tenant.ServiceType = request.ServiceType;
+        var existing = await _dbContext.Tenants.FirstOrDefaultAsync(t => t.Slug == slug);
+        if (existing != null)
+        {
+            slug = $"{slug}-{Guid.NewGuid().ToString()[..4]}";
+        }
+
+        var tenant = new Tenant
+        {
+            Id = Guid.NewGuid(),
+            Name = request.CafeName,
+            Slug = slug,
+            LogoUrl = "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=200&h=200&fit=crop",
+            ServiceType = request.ServiceType,
+            PlanType = "FreeTrial",
+            SubscriptionExpiresAt = DateTime.UtcNow.AddDays(14),
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _dbContext.Tenants.Add(tenant);
+
+        // Provision default starter tables
+        var table1 = new Table { Id = Guid.NewGuid(), TenantId = tenant.Id, TableNumber = "Masa 1", QrToken = "masa-1", Status = "Available" };
+        var table2 = new Table { Id = Guid.NewGuid(), TenantId = tenant.Id, TableNumber = "Masa 2", QrToken = "masa-2", Status = "Available" };
+        var table3 = new Table { Id = Guid.NewGuid(), TenantId = tenant.Id, TableNumber = "Masa 3", QrToken = "masa-3", Status = "Available" };
+        _dbContext.Tables.AddRange(table1, table2, table3);
+
+        // Provision starter category
+        var defaultCategory = new Category
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenant.Id,
+            Name = "İçecekler & Kahveler",
+            DisplayOrder = 1,
+            IsActive = true
+        };
+        _dbContext.Categories.Add(defaultCategory);
+
+        var starterProduct = new Product
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenant.Id,
+            CategoryId = defaultCategory.Id,
+            Name = "Geleneksel Türk Kahvesi",
+            Description = "Bol köpüklü közde Türk kahvesi, lokum eşliğinde.",
+            Price = 80.00m,
+            ImageUrl = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&fit=crop",
+            IsAvailable = true
+        };
+        _dbContext.Products.Add(starterProduct);
 
         await _dbContext.SaveChangesAsync();
 
@@ -48,6 +97,46 @@ public class TenantService : ITenantService
             LogoUrl = tenant.LogoUrl,
             ServiceType = tenant.ServiceType.ToString()
         };
+    }
+
+    public async Task<TenantInfoDto?> UpdateTenantSettingsAsync(Guid tenantId, UpdateTenantSettingsRequest request)
+    {
+        var tenant = await _dbContext.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId);
+        if (tenant == null) return null;
+
+        tenant.Name = request.Name;
+        tenant.LogoUrl = request.LogoUrl;
+        tenant.BannerUrl = request.BannerUrl;
+        tenant.PrimaryColor = request.PrimaryColor;
+        tenant.ServiceType = request.ServiceType;
+        tenant.CustomAiPersonaName = request.CustomAiPersonaName;
+        tenant.CustomAiGreeting = request.CustomAiGreeting;
+
+        await _dbContext.SaveChangesAsync();
+
+        return new TenantInfoDto
+        {
+            Id = tenant.Id,
+            Name = tenant.Name,
+            Slug = tenant.Slug,
+            LogoUrl = tenant.LogoUrl,
+            ServiceType = tenant.ServiceType.ToString()
+        };
+    }
+
+    public async Task<bool> UpdatePaymentSettingsAsync(Guid tenantId, UpdateTenantPaymentSettingsRequest request)
+    {
+        var tenant = await _dbContext.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId);
+        if (tenant == null) return false;
+
+        tenant.EnableOnlinePayment = request.EnableOnlinePayment;
+        tenant.EnableCashPayment = request.EnableCashPayment;
+        tenant.PaymentMerchantId = request.PaymentMerchantId;
+        tenant.PaymentApiKey = request.PaymentApiKey;
+        tenant.PaymentSecretKey = request.PaymentSecretKey;
+
+        await _dbContext.SaveChangesAsync();
+        return true;
     }
 
     public async Task<List<TableInfoDto>> GetTenantTablesAsync(Guid tenantId)
