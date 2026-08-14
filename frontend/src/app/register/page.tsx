@@ -47,9 +47,14 @@ export default function CafeRegisterPage() {
         serviceType: serviceType === 'SelfService' ? 1 : 0,
       });
 
+      if (res.data.token && res.data.tenantSlug) {
+        localStorage.setItem('qr_menu_jwt_token', res.data.token);
+        localStorage.setItem('qr_menu_tenant_slug', res.data.tenantSlug);
+      }
+
       setSuccessData({
-        slug: res.data.slug,
-        name: res.data.name,
+        slug: res.data.tenantSlug || slug,
+        name: res.data.tenantName || cafeName,
       });
     } catch (err: any) {
       console.error('Registration error:', err);

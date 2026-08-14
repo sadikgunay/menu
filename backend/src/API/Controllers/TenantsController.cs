@@ -29,8 +29,8 @@ public class TenantsController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.CafeName))
             return BadRequest(new { message = "Kafe adı boş bırakılamaz." });
 
-        var createdTenant = await _tenantService.RegisterTenantAsync(request);
-        return CreatedAtAction(nameof(GetTenantBySlug), new { slug = createdTenant.Slug }, createdTenant);
+        var loginResult = await _tenantService.RegisterTenantAsync(request);
+        return Ok(loginResult);
     }
 
     [HttpPut("{tenantId:guid}/settings")]

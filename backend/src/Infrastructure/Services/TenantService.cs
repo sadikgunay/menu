@@ -1,18 +1,25 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using Application.Services;
 using Core.DTOs;
 using Core.Entities;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Services;
 
 public class TenantService : ITenantService
 {
     private readonly AppDbContext _dbContext;
+    private readonly IConfiguration _configuration;
 
-    public TenantService(AppDbContext dbContext)
+    public TenantService(AppDbContext dbContext, IConfiguration configuration)
     {
         _dbContext = dbContext;
+        _configuration = configuration;
     }
 
     public async Task<TenantInfoDto?> GetTenantBySlugAsync(string slug)
@@ -30,7 +37,7 @@ public class TenantService : ITenantService
         };
     }
 
-    public async Task<TenantInfoDto> RegisterTenantAsync(RegisterTenantRequestDto request)
+    public async Task<LoginResponseDto> RegisterTenantAsync(RegisterTenantRequestDto request)
     {
         var slug = !string.IsNullOrWhiteSpace(request.Slug) 
             ? request.Slug.ToLowerInvariant().Replace(" ", "-") 
@@ -63,18 +70,43 @@ public class TenantService : ITenantService
         var table3 = new Table { Id = Guid.NewGuid(), TenantId = tenant.Id, TableNumber = "Masa 3", QrToken = "masa-3", Status = "Available" };
         _dbContext.Tables.AddRange(table1, table2, table3);
 
-        // Menu is clean/empty by default for new multi-tenant onboarding
+        // Clean / empty menu by default for newly registered cafes!
 
         await _dbContext.SaveChangesAsync();
 
-        return new TenantInfoDto
+        var token = GenerateJwtToken(tenant.Id, tenant.Slug, request.AdminEmail);
+
+        return new LoginResponseDto
         {
-            Id = tenant.Id,
-            Name = tenant.Name,
-            Slug = tenant.Slug,
-            LogoUrl = tenant.LogoUrl,
-            ServiceType = tenant.ServiceType.ToString()
+            Token = token,
+            TenantSlug = tenant.Slug,
+            TenantName = tenant.Name
         };
+    }
+
+    private string GenerateJwtToken(Guid tenantId, string tenantSlug, string email)
+    {
+        var secretKey = _configuration["Jwt:SecretKey"] ?? "SUPER_SECRET_JWT_KEY_FOR_QR_MENU_SAAS_PLATFORM_2026";
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, email),
+            new Claim(ClaimTypes.Email, email),
+            new Claim("TenantId", tenantId.ToString()),
+            new Claim("TenantSlug", tenantSlug)
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: "QrMenuApi",
+            audience: "QrMenuApp",
+            claims: claims,
+            expires: DateTime.UtcNow.AddDays(7),
+            signingCredentials: creds
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
     public async Task<TenantInfoDto?> UpdateTenantSettingsAsync(Guid tenantId, UpdateTenantSettingsRequest request)

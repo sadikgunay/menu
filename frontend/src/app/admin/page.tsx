@@ -70,9 +70,13 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     const savedToken = localStorage.getItem('qr_menu_jwt_token');
+    const savedSlug = localStorage.getItem('qr_menu_tenant_slug');
     if (savedToken) {
       setToken(savedToken);
-      loadAdminData();
+      if (savedSlug) {
+        setTenantSlug(savedSlug);
+      }
+      loadAdminData(savedSlug || undefined);
     }
   }, []);
 
