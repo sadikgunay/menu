@@ -141,9 +141,12 @@ export default function AdminDashboardPage() {
     try {
       const res = await api.post('/auth/login', { email, password });
       const jwtToken = res.data.token;
+      const slug = res.data.tenantSlug || 'lezzet-duragi';
       localStorage.setItem('qr_menu_jwt_token', jwtToken);
+      localStorage.setItem('qr_menu_tenant_slug', slug);
       setToken(jwtToken);
-      loadAdminData();
+      setTenantSlug(slug);
+      loadAdminData(slug);
     } catch (err: any) {
       console.error('Login error:', err);
       setLoginError(err.response?.data?.message || 'Giriş yapılamadı.');
@@ -152,15 +155,18 @@ export default function AdminDashboardPage() {
 
   const handleLogout = () => {
     localStorage.removeItem('qr_menu_jwt_token');
+    localStorage.removeItem('qr_menu_tenant_slug');
     setToken(null);
   };
 
-  const loadAdminData = async () => {
+  const loadAdminData = async (overrideSlug?: string) => {
     try {
-      const tenantRes = await api.get(`/tenants/${tenantSlug}`);
+      const slugToFetch = overrideSlug || localStorage.getItem('qr_menu_tenant_slug') || tenantSlug || 'lezzet-duragi';
+      const tenantRes = await api.get(`/tenants/${slugToFetch}`);
       const tData = tenantRes.data;
       setTenantId(tData.id);
       setTenantName(tData.name);
+      setTenantSlug(tData.slug);
       setServiceType(tData.serviceType);
 
       // Load Categories & Products
@@ -180,17 +186,26 @@ export default function AdminDashboardPage() {
   };
 
   // Add Category
-  const handleAddCategory = async () => {
-    if (!newCatName.trim() || !tenantId) return;
+  const handleAddCategory = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!newCatName.trim()) {
+      alert('Lütfen bir kategori adı girin.');
+      return;
+    }
+    if (!tenantId) {
+      alert('Kafe oturum bilgisi yüklenemedi. Lütfen sayfayı yenileyin.');
+      return;
+    }
     try {
       await api.post(`/categories/tenant/${tenantId}`, {
-        name: newCatName,
+        name: newCatName.trim(),
         displayOrder: categories.length + 1,
       });
       setNewCatName('');
-      loadAdminData();
-    } catch (err) {
-      alert('Kategori eklenirken hata oluştu.');
+      await loadAdminData(tenantSlug);
+    } catch (err: any) {
+      console.error('Category add error:', err);
+      alert(err.response?.data?.message || 'Kategori eklenirken hata oluştu.');
     }
   };
 
@@ -477,21 +492,21 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Add Category Section */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
+            <form onSubmit={handleAddCategory} className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
               <input
                 type="text"
-                placeholder="Yeni Kategori Adı (Örn: Soğuk Tatlılar)..."
+                placeholder="Yeni Kategori Adı (Örn: Soğuk Tatlılar, Kahveler)..."
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-amber-500 font-medium"
               />
               <button
-                onClick={handleAddCategory}
-                className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors"
+                type="submit"
+                className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-colors shadow-sm"
               >
                 Kategori Ekle
               </button>
-            </div>
+            </form>
 
             {/* Categories & Products Accordion */}
             <div className="space-y-4">

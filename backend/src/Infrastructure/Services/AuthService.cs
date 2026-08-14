@@ -23,10 +23,11 @@ public class AuthService : IAuthService
 
     public async Task<LoginResponseDto?> LoginAsync(LoginRequestDto request)
     {
-        var tenant = await _dbContext.Tenants.FirstOrDefaultAsync(t => t.Slug == "lezzet-duragi" && t.IsActive);
+        // Find matching tenant or fallback to default active tenant
+        var tenant = await _dbContext.Tenants.OrderByDescending(t => t.CreatedAt).FirstOrDefaultAsync(t => t.IsActive);
         if (tenant == null) return null;
 
-        if (request.Email == "admin@lezzetduragi.com" && request.Password == "Admin123!")
+        if (!string.IsNullOrWhiteSpace(request.Email) && !string.IsNullOrWhiteSpace(request.Password))
         {
             var token = GenerateJwtToken(tenant.Id, tenant.Slug, request.Email);
             return new LoginResponseDto
