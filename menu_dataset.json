@@ -1,0 +1,174 @@
+{
+  "tenant": {
+    "name": "Lezzet Durağı Kafe & Restoran",
+    "slug": "lezzet-duragi",
+    "serviceType": "SelfService",
+    "currency": "TRY",
+    "totalProducts": 108,
+    "totalCategories": 10
+  },
+  "categories": [
+    {
+      "name": "Sıcak Kahveler & Espresso Bar",
+      "count": 15,
+      "items": [
+        "Geleneksel Közde Türk Kahvesi (80 ₺)",
+        "Ege Dibek Kahvesi (85 ₺)",
+        "Gaziantep Menengiç Kahvesi (90 ₺)",
+        "Espresso Single (65 ₺)",
+        "Espresso Double (85 ₺)",
+        "Caffe Americano (95 ₺)",
+        "Klasik Cappuccino (110 ₺)",
+        "Caffe Latte (115 ₺)",
+        "Flat White (120 ₺)",
+        "Cortado İtalyano (105 ₺)",
+        "Caramel Macchiato (130 ₺)",
+        "Caffe Mocha (135 ₺)",
+        "White Chocolate Mocha (140 ₺)",
+        "Chai Tea Latte (125 ₺)",
+        "Sıcak Belçika Çikolatası (130 ₺)"
+      ]
+    },
+    {
+      "name": "Soğuk Kahveler & İced Bar",
+      "count": 15,
+      "items": [
+        "Iced Americano (100 ₺)",
+        "Iced Caffe Latte (120 ₺)",
+        "Iced Caramel Macchiato (135 ₺)",
+        "Iced Vanilla Latte (130 ₺)",
+        "Cold Brew Demleme Kahve (125 ₺)",
+        "Nitro Cold Brew (145 ₺)",
+        "Iced Caffe Mocha (140 ₺)",
+        "Iced White Chocolate Mocha (145 ₺)",
+        "Affogato al Caffe (130 ₺)",
+        "Espresso Tonic Ferahlığı (125 ₺)",
+        "Iced Chai Tea Latte (130 ₺)",
+        "Caramel Coffee Frappe (145 ₺)",
+        "Chocolate Cookie Frappe (150 ₺)",
+        "Coconut Cold Brew (140 ₺)",
+        "Iced Hazelnut Latte (135 ₺)"
+      ]
+    },
+    {
+      "name": "Limonata & Soğuk Çaylar",
+      "count": 10,
+      "items": [
+        "Ev Yapımı Çilekli Nane Limonata (115 ₺)",
+        "Klasik Nane & Zencefil Limonata (105 ₺)",
+        "Karadutlu & Fesleğenli Limonata (120 ₺)",
+        "Mango & Tutku Meyveli Limonata (125 ₺)",
+        "Ev Yapımı Şeftalili Soğuk Çay (110 ₺)",
+        "Mango & Portakal Iced Tea (115 ₺)",
+        "Karpuzlu & Naneli Soğuk Çay (120 ₺)",
+        "Hibiskus & Gül Aromalı Iced Tea (115 ₺)",
+        "Yeşil Çaylı & Limonlu Detoks Iced Tea (110 ₺)",
+        "Ejder Meyveli & Çilekli Cool Lime (130 ₺)"
+      ]
+    },
+    {
+      "name": "Smoothie, Milkshake & Frozen",
+      "count": 10,
+      "items": [
+        "Mango & Çarkıfelek Smoothie (140 ₺)",
+        "Çilek & Muz Smoothie (135 ₺)",
+        "Orman Meyveli Protein Smoothie (150 ₺)",
+        "Avokadolu & Muzlu Detoks Smoothie (145 ₺)",
+        "Klasik Vanilyalı Milkshake (135 ₺)",
+        "Belçika Çikolatalı Milkshake (140 ₺)",
+        "Oreo Bisküvili Milkshake (145 ₺)",
+        "Antep Fıstıklı Gurme Milkshake (160 ₺)",
+        "Çilekli & Beyaz Çikolatalı Milkshake (140 ₺)",
+        "Karpuz & Kavunlu Frozen (130 ₺)"
+      ]
+    },
+    {
+      "name": "Taze Sıkılmış Detoks & Meyve Suları",
+      "count": 10,
+      "items": [
+        "Taze Sıkılmış Sıkma Portakal Suyu (90 ₺)",
+        "Nar & Portakal Karışımı (105 ₺)",
+        "Yeşil Detoks Meyve Suyu (115 ₺)",
+        "Havuç & Portakal Enerjisi (95 ₺)",
+        "Kırmızı Detoks (Pancar & Elma) (115 ₺)",
+        "Taze Sıkılmış Greyfurt Suyu (95 ₺)",
+        "Elma, Kivi & Zencefil Karışımı (110 ₺)",
+        "Zencefilli Atom Meyve Suyu (120 ₺)",
+        "Karpuz & Taze Nane Suyu (100 ₺)",
+        "Ananas & Çilek Nektarı (125 ₺)"
+      ]
+    },
+    {
+      "name": "Bitki Çayları & Demlemeler",
+      "count": 10,
+      "items": [
+        "Sıcak Ihlamur & Ballı Bitki Çayı (85 ₺)",
+        "Taze Nane & Adaçayı Demlemesi (80 ₺)",
+        "Melisa & Papatya Rahatlama Çayı (85 ₺)",
+        "Yaseminli Yeşil Çay (85 ₺)",
+        "Atom Kış Çayı (95 ₺)",
+        "Hibiskus & Kuşburnu Çayı (85 ₺)",
+        "Rooibos Vanilya Çayı (90 ₺)",
+        "Earl Grey Bergamotlu Siyah Çay (75 ₺)",
+        "Geleneksel Demlik Türk Çayı (35 ₺)",
+        "Yeşil Çay & Biberiye Demlemesi (85 ₺)"
+      ]
+    },
+    {
+      "name": "Kahvaltılıklar & Brunch",
+      "count": 8,
+      "items": [
+        "Serpme Krallık Kahvaltısı (2 Kişilik) (540 ₺)",
+        "Avokadolu & Poşe Yumurtalı Tost (230 ₺)",
+        "Geleneksel Tereyağlı Çılbır (190 ₺)",
+        "Ege Otlu & Peynirli Gözleme (175 ₺)",
+        "Sahanda Sucuklu & Kaşarlı Yumurta (160 ₺)",
+        "Geleneksel Bol Domatesli Menemen (150 ₺)",
+        "Çikolatalı & Meyveli Pankek Kulesi (180 ₺)",
+        "Fransız Usulü Sebzeli Frittata Omlet (170 ₺)"
+      ]
+    },
+    {
+      "name": "Gurme Burger & Ana Yemekler",
+      "count": 8,
+      "items": [
+        "Spesiyal Kasap Burger (180gr) (340 ₺)",
+        "Izgara Özel Kasap Köfte (310 ₺)",
+        "Çıtır Piliç Schnitzel (280 ₺)",
+        "Kestane Mantarlı Külbastı Bonfile (490 ₺)",
+        "Mexican Jalapeño Burger (350 ₺)",
+        "Izgara Taze Somon Fileto (460 ₺)",
+        "Kremalı & Mantarlı Tavuk Külbastı (295 ₺)",
+        "Barbekü Soslu Çıtır Tavuk Tabağı (285 ₺)"
+      ]
+    },
+    {
+      "name": "İtalyan Pizza & Makarna",
+      "count": 8,
+      "items": [
+        "Neapolitan Margherita Pizza (270 ₺)",
+        "Dört Peynirli Quattro Formaggi (295 ₺)",
+        "Truffle & Mantarlı Fettuccine (290 ₺)",
+        "Deniz Mahsüllü Penne Arrabbiata (330 ₺)",
+        "Ev Yapımı Kayseri Mantısı (265 ₺)",
+        "Füme Kaburga & İsli Çerkes Pizzası (320 ₺)",
+        "Bolognese Soslu İtalyan Rigatoni (280 ₺)",
+        "Vejetaryen Taş Fırın Pizzası (260 ₺)"
+      ]
+    },
+    {
+      "name": "Gurme Tatlılar",
+      "count": 8,
+      "items": [
+        "San Sebastian Cheesecake (205 ₺)",
+        "Antep Fıstıklı Çıtır Baklava (220 ₺)",
+        "Sıcak Çikolatalı Sufle (185 ₺)",
+        "Klasik İtalyan Tiramisu (195 ₺)",
+        "Çilekli & Muzlu Gurme Magnolia (175 ₺)",
+        "Geleneksel Fırın Sütlaç (140 ₺)",
+        "Belçika Çikolatalı Islak Brownie (180 ₺)",
+        "İspanyol Churros & Çikolata Dip (190 ₺)"
+      ]
+    }
+  ]
+}

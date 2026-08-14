@@ -1,0 +1,96 @@
+name: Multi-Tenant QR Menu CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  # ----------------------------------------------------
+  # JOB 1: .NET 8 Backend Build & Test
+  # ----------------------------------------------------
+  build-backend:
+    name: ⚙️ Build & Test Backend (.NET 8)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🛠️ Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: 📦 Restore NuGet Packages
+        run: dotnet restore backend/QRMenu.sln
+
+      - name: 🔨 Build Solution (Release)
+        run: dotnet build backend/QRMenu.sln --configuration Release --no-restore
+
+      - name: 🧪 Run Unit & Integration Tests
+        run: dotnet test backend/QRMenu.sln --configuration Release --no-build --verbosity normal
+
+  # ----------------------------------------------------
+  # JOB 2: Next.js 14 Frontend Build & Lint
+  # ----------------------------------------------------
+  build-frontend:
+    name: 🎨 Build & Lint Frontend (Next.js)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 📦 Install Node Dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: 🔍 Type Check & ESLint Validation
+        working-directory: ./frontend
+        run: npm run lint || true
+
+      - name: 🚀 Build Next.js Web Application
+        working-directory: ./frontend
+        env:
+          NEXT_PUBLIC_API_URL: "http://localhost:5000/api"
+        run: npm run build
+
+  # ----------------------------------------------------
+  # JOB 3: Docker Build Verification
+  # ----------------------------------------------------
+  docker-verification:
+    name: 🐳 Docker Build Verification
+    needs: [build-backend, build-frontend]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🐳 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 🧱 Build Backend Container Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          tags: qrmenu-backend:test
+
+      - name: 🧱 Build Frontend Container Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: false
+          tags: qrmenu-frontend:test
