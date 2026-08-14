@@ -495,6 +495,20 @@ export default function AdminDashboardPage() {
 
             {/* Categories & Products Accordion */}
             <div className="space-y-4">
+              {categories.length === 0 && (
+                <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-4 shadow-xs">
+                  <div className="w-16 h-16 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+                    📋
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-lg">Menünüz Henüz Boş</h3>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
+                      Kafelerinize özel menünüzü hemen oluşturmaya başlayın. Yukarıdaki kutucuktan ilk kategorinizi (Örn: Sıcak İçecekler, Tatlılar) ekleyerek başlayabilirsiniz.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {categories.map((cat) => (
                 <div key={cat.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">

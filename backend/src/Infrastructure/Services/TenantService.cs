@@ -57,35 +57,13 @@ public class TenantService : ITenantService
 
         _dbContext.Tenants.Add(tenant);
 
-        // Provision default starter tables
+        // Provision default starter tables for QR codes
         var table1 = new Table { Id = Guid.NewGuid(), TenantId = tenant.Id, TableNumber = "Masa 1", QrToken = "masa-1", Status = "Available" };
         var table2 = new Table { Id = Guid.NewGuid(), TenantId = tenant.Id, TableNumber = "Masa 2", QrToken = "masa-2", Status = "Available" };
         var table3 = new Table { Id = Guid.NewGuid(), TenantId = tenant.Id, TableNumber = "Masa 3", QrToken = "masa-3", Status = "Available" };
         _dbContext.Tables.AddRange(table1, table2, table3);
 
-        // Provision starter category
-        var defaultCategory = new Category
-        {
-            Id = Guid.NewGuid(),
-            TenantId = tenant.Id,
-            Name = "İçecekler & Kahveler",
-            DisplayOrder = 1,
-            IsActive = true
-        };
-        _dbContext.Categories.Add(defaultCategory);
-
-        var starterProduct = new Product
-        {
-            Id = Guid.NewGuid(),
-            TenantId = tenant.Id,
-            CategoryId = defaultCategory.Id,
-            Name = "Geleneksel Türk Kahvesi",
-            Description = "Bol köpüklü közde Türk kahvesi, lokum eşliğinde.",
-            Price = 80.00m,
-            ImageUrl = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&fit=crop",
-            IsAvailable = true
-        };
-        _dbContext.Products.Add(starterProduct);
+        // Menu is clean/empty by default for new multi-tenant onboarding
 
         await _dbContext.SaveChangesAsync();
 
